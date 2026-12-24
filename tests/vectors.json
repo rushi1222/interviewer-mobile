@@ -1,0 +1,23 @@
+{
+  "note": "Made-up secret, used only in tests",
+  "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "room": "8b13e7f5bfce5dce34fffbe6e9c2add2",
+  "messages": [
+    {
+      "role": "phone",
+      "message": {
+        "type": "hello",
+        "page": "p1"
+      },
+      "sealed": "{\"v\":1,\"iv\":\"BwcHBwcHBwcHBwcH\",\"data\":\"Yp686LiambU4C5byvdyvSVuwX0aFZPKifd-e2mZawwDf6O2xAx7IVh33b5c\"}"
+    },
+    {
+      "role": "laptop",
+      "message": {
+        "type": "answer",
+        "text": "héllo 👋"
+      },
+      "sealed": "{\"v\":1,\"iv\":\"BwcHBwcHBwcHBwcH\",\"data\":\"Yp686LiambU4Ap3tptb_R1XiSkSYMuq6L4Z_DmbjGR6oZX2_hwdDx6cuvf-noZdE9k4uThmZ\"}"
+    }
+  ]
+}

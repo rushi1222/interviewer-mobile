@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://*.workers.dev; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#1b1a2b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f5fa" media="(prefers-color-scheme: light)">
+  <meta name="format-detection" content="telephone=no">
+  <title>Remote</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="pairing.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <noscript>Turn on JavaScript to use this page.</noscript>
+
+  <main id="notice" class="notice" hidden>
+    <h1 id="notice-title"></h1>
+    <p id="notice-text"></p>
+    <ol id="how-to-link">
+      <li>On the laptop, open Settings.</li>
+      <li>Choose Link phone.</li>
+      <li>Scan the code with this phone’s camera.</li>
+    </ol>
+    <button id="notice-unlink" class="plain" type="button" hidden>Unlink this phone</button>
+  </main>
+
+  <main id="remote" class="remote" hidden>
+    <header class="top">
+      <p id="connection" class="connection" role="status"></p>
+      <button id="more-key" class="plain" type="button" aria-haspopup="dialog">More</button>
+    </header>
+
+    <div class="controls">
+      <p id="unsaved" class="unsaved" hidden>This browser won’t save the link. If you close this page, you’ll need to scan the code again.</p>
+      <div class="strip">
+        <div class="messages">
+          <p id="feedback" class="feedback" role="status"></p>
+          <p id="status" class="status"></p>
+        </div>
+        <button class="stop" type="button" data-command="stop" hidden>Stop</button>
+      </div>
+      <div class="keys">
+        <button class="key" type="button" data-command="live"><span class="lamp"></span><span class="name">Live</span><span class="note"></span></button>
+        <button class="key" type="button" data-command="voice"><span class="lamp"></span><span class="name">Voice</span><span class="note"></span></button>
+        <button class="key" type="button" data-command="screenshot"><span class="lamp"></span><span class="name">Screenshot</span><span class="note"></span></button>
+        <button class="key" type="button" data-command="toggle"><span class="lamp"></span><span class="name">Hide</span><span class="note"></span></button>
+        <button class="key small-key" type="button" data-command="place" data-direction="left" aria-label="Window to the left"><span class="lamp"></span><span class="name">Left</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="place" data-direction="up" aria-label="Window to the top"><span class="lamp"></span><span class="name">Top</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="place" data-direction="down" aria-label="Window to the bottom"><span class="lamp"></span><span class="name">Bottom</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="place" data-direction="right" aria-label="Window to the right"><span class="lamp"></span><span class="name">Right</span><span class="note">Window</span></button>
+        <button class="key small-key scroll-key" type="button" data-command="scroll" data-direction="up" aria-label="Scroll up"><span class="lamp"></span><span class="name">Up</span><span class="note">Scroll</span></button>
+        <button class="key small-key scroll-key" type="button" data-command="scroll" data-direction="down" aria-label="Scroll down"><span class="lamp"></span><span class="name">Down</span><span class="note">Scroll</span></button>
+        <button class="key answer-key" type="button" data-command="answer"><span class="lamp"></span><span class="name">Answer</span><span class="note"></span></button>
+      </div>
+    </div>
+
+    <dialog id="more" class="more" aria-labelledby="more-title">
+      <div id="more-main">
+        <div class="more-top">
+          <h2 id="more-title">Move the window a little</h2>
+          <button id="more-close" class="plain" type="button">Close</button>
+        </div>
+        <div class="arrows">
+          <button class="arrow up" type="button" data-command="move" data-direction="up" aria-label="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+          <button class="arrow left" type="button" data-command="move" data-direction="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="arrow right" type="button" data-command="move" data-direction="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="arrow down" type="button" data-command="move" data-direction="down" aria-label="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        </div>
+        <p id="more-feedback" class="feedback" role="status"></p>
+        <div class="app-actions">
+          <button class="plain" type="button" data-confirm="restart">Restart app</button>
+          <button class="plain" type="button" data-confirm="quit">Quit app</button>
+          <button class="plain" type="button" data-confirm="unlink">Unlink this phone</button>
+        </div>
+      </div>
+      <div id="confirm" hidden>
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="confirm-actions">
+          <button id="confirm-no" class="plain" type="button">Cancel</button>
+          <button id="confirm-yes" class="danger" type="button"></button>
+        </div>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

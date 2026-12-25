@@ -50,10 +50,10 @@
         <button class="key" type="button" data-command="voice"><span class="lamp"></span><span class="name">Voice</span><span class="note"></span></button>
         <button class="key" type="button" data-command="screenshot"><span class="lamp"></span><span class="name">Screenshot</span><span class="note"></span></button>
         <button class="key" type="button" data-command="toggle"><span class="lamp"></span><span class="name">Hide</span><span class="note"></span></button>
-        <button class="key small-key" type="button" data-command="place" data-direction="left" aria-label="Window to the left"><span class="lamp"></span><span class="name">Left</span><span class="note">Window</span></button>
-        <button class="key small-key" type="button" data-command="place" data-direction="up" aria-label="Window to the top"><span class="lamp"></span><span class="name">Top</span><span class="note">Window</span></button>
-        <button class="key small-key" type="button" data-command="place" data-direction="down" aria-label="Window to the bottom"><span class="lamp"></span><span class="name">Bottom</span><span class="note">Window</span></button>
-        <button class="key small-key" type="button" data-command="place" data-direction="right" aria-label="Window to the right"><span class="lamp"></span><span class="name">Right</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="move" data-direction="left" aria-label="Move left"><span class="lamp"></span><span class="name">Left</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="move" data-direction="up" aria-label="Move up"><span class="lamp"></span><span class="name">Up</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="move" data-direction="down" aria-label="Move down"><span class="lamp"></span><span class="name">Down</span><span class="note">Window</span></button>
+        <button class="key small-key" type="button" data-command="move" data-direction="right" aria-label="Move right"><span class="lamp"></span><span class="name">Right</span><span class="note">Window</span></button>
         <button class="key small-key scroll-key" type="button" data-command="scroll" data-direction="up" aria-label="Scroll up"><span class="lamp"></span><span class="name">Up</span><span class="note">Scroll</span></button>
         <button class="key small-key scroll-key" type="button" data-command="scroll" data-direction="down" aria-label="Scroll down"><span class="lamp"></span><span class="name">Down</span><span class="note">Scroll</span></button>
         <button class="key answer-key" type="button" data-command="answer"><span class="lamp"></span><span class="name">Answer</span><span class="note"></span></button>
@@ -63,14 +63,19 @@
     <dialog id="more" class="more" aria-labelledby="more-title">
       <div id="more-main">
         <div class="more-top">
-          <h2 id="more-title">Move the window a little</h2>
+          <h2 id="more-title">Button steps</h2>
           <button id="more-close" class="plain" type="button">Close</button>
         </div>
+        <label class="step" for="scroll-step"><span>Scroll</span><output id="scroll-value" for="scroll-step"></output></label>
+        <input id="scroll-step" type="range" min="5" max="100" step="5" data-step="scroll">
+        <label class="step" for="move-step"><span>Move window</span><output id="move-value" for="move-step"></output></label>
+        <input id="move-step" type="range" min="1" max="25" step="1" data-step="move">
+        <h2 class="jump">Jump to an edge</h2>
         <div class="arrows">
-          <button class="arrow up" type="button" data-command="move" data-direction="up" aria-label="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
-          <button class="arrow left" type="button" data-command="move" data-direction="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button class="arrow right" type="button" data-command="move" data-direction="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          <button class="arrow down" type="button" data-command="move" data-direction="down" aria-label="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+          <button class="arrow up" type="button" data-command="place" data-direction="up" aria-label="Window to the top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+          <button class="arrow left" type="button" data-command="place" data-direction="left" aria-label="Window to the left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="arrow right" type="button" data-command="place" data-direction="right" aria-label="Window to the right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="arrow down" type="button" data-command="place" data-direction="down" aria-label="Window to the bottom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
         </div>
         <p id="more-feedback" class="feedback" role="status"></p>
         <div class="app-actions">

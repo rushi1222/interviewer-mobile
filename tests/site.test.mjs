@@ -145,7 +145,8 @@ test("works when the browser won't save anything, and says so", async () => {
 test("every button arrives with the right name, arguments and a rising n", (t) => phoneTest(t, async ({ page, laptop, tap, feedback }) => {
   const expected = [];
   const arrived = async (name, direction) => {
-    expected.push(direction ? { name, args: { direction } } : { name });
+    const amount = { scroll: 20, move: 4 }[name];
+    expected.push(direction ? { name, args: amount ? { direction, amount } : { direction } } : { name });
     await until(() => laptop.commands.length === expected.length, name);
   };
   for (const name of ["answer", "screenshot", "live", "voice", "toggle", "stop"]) {
@@ -153,18 +154,18 @@ test("every button arrives with the right name, arguments and a rising n", (t) =
     await arrived(name);
     await feedback("done");
   }
-  for (const [name, direction, label, said] of [["place", "left", "Window to the left", "Window"], ["place", "up", "Window to the top", "Window"],
-    ["place", "down", "Window to the bottom", "Window"], ["place", "right", "Window to the right", "Window"],
+  for (const [name, direction, label, said] of [["move", "left", "Move left", "Move"], ["move", "up", "Move up", "Move"],
+    ["move", "down", "Move down", "Move"], ["move", "right", "Move right", "Move"],
     ["scroll", "up", "Scroll up", "Scroll"], ["scroll", "down", "Scroll down", "Scroll"]]) {
     await page.getByRole("button", { name: label }).tap();
     await arrived(name, direction);
     await feedback(`${said}: done`);
   }
   await page.locator("#more-key").tap();
-  for (const direction of ["left", "right", "up", "down"]) {
-    await page.getByRole("button", { name: `Move ${direction}` }).tap();
-    await arrived("move", direction);
-    await page.locator("#more-feedback", { hasText: "Move: done" }).waitFor();
+  for (const [direction, edge] of [["left", "left"], ["right", "right"], ["up", "top"], ["down", "bottom"]]) {
+    await page.getByRole("button", { name: `Window to the ${edge}` }).tap();
+    await arrived("place", direction);
+    await page.locator("#more-feedback", { hasText: "Jump: done" }).waitFor();
   }
   await page.locator("#more-close").tap();
   for (const name of ["restart", "quit"]) {
@@ -178,6 +179,27 @@ test("every button arrives with the right name, arguments and a rising n", (t) =
   assert.deepEqual(laptop.commands.map(({ n }) => n), expected.map((_, i) => i + 1));
   assert.equal(new Set(laptop.commands.map((command) => command.page)).size, 1);
 }, { state: { busy: true } }));
+
+test("the steps can be changed, are remembered, and go when the phone is unlinked", (t) => phoneTest(t, async ({ page, laptop, connection }) => {
+  const last = async (count) => { await until(() => laptop.commands.length === count, "the command"); return laptop.commands.at(-1).args; };
+  await page.locator("#more-key").tap();
+  await page.locator("#scroll-step").fill("10");
+  await page.locator("#move-step").fill("12");
+  assert.equal(await page.locator("#scroll-value").innerText(), "10% of the answer box");
+  assert.equal(await page.locator("#move-value").innerText(), "12% of the screen");
+  await page.locator("#more-close").tap();
+  await page.reload();
+  await connection(/^Connected$/);
+  await page.getByRole("button", { name: "Scroll down" }).tap();
+  assert.deepEqual(await last(1), { direction: "down", amount: 10 });
+  await page.getByRole("button", { name: "Move right" }).tap();
+  assert.deepEqual(await last(2), { direction: "right", amount: 12 });
+  await page.locator("#more-key").tap();
+  await page.locator('[data-confirm="unlink"]').tap();
+  await page.locator("#confirm-yes").tap();
+  await page.getByRole("heading", { name: "Link this phone" }).waitFor();
+  assert.equal(await page.evaluate(() => localStorage.length), 0);
+}));
 
 test("a tap shows sending, then a tick only after the laptop says so", (t) => phoneTest(t, async ({ page, laptop, key, tap, feedback }) => {
   let finish;

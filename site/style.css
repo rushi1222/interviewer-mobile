@@ -226,6 +226,11 @@ button {
 .plain:active { background: var(--key-pressed); }
 .danger { background: var(--bad); color: var(--ground); }
 
+.step { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; }
+.step output { color: var(--quiet); }
+.more input[type="range"] { display: block; width: 100%; height: 48px; margin: 0; accent-color: var(--main); }
+.more .jump { margin: 8px 0; }
+
 .arrows {
   display: grid;
   grid-template: repeat(3, 60px) / repeat(3, 84px);

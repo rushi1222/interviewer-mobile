@@ -1,6 +1,7 @@
 import { Connection } from "./connection.js";
 import { relayAddress } from "./config.js";
 import { forgetSecret, getSecret, pairing, pairingProblem } from "./pairing.js";
+import { clearSteps, getStep, setStep } from "./steps.js";
 import { phoneWording } from "./wording.js";
 
 const REDRAW = 100; // At most one redraw in this many milliseconds
@@ -20,7 +21,7 @@ const STATUS = {
 };
 const NAMES = {
   answer: "Answer", screenshot: "Screenshot", live: "Live", voice: "Voice", toggle: "Window",
-  move: "Move", place: "Window", scroll: "Scroll", stop: "Stop", restart: "Restart", quit: "Quit",
+  move: "Move", place: "Jump", scroll: "Scroll", stop: "Stop", restart: "Restart", quit: "Quit",
 };
 const LIVE = { off: "Off", starting: "Starting", on: "On", paused: "Paused" };
 const CONFIRM = {
@@ -89,6 +90,8 @@ function resetScreen() {
 
 function unlink() {
   forgetSecret();
+  clearSteps();
+  drawSteps();
   open();
 }
 
@@ -220,8 +223,25 @@ async function press(element, command, args) {
 
 for (const element of document.querySelectorAll("[data-command]")) {
   const { command, direction } = element.dataset;
-  element.addEventListener("click", () => press(element, command, direction && { direction }));
+  element.addEventListener("click", () => press(element, command, direction && { direction, amount: getStep(command) }));
 }
+
+// ---- How far one tap goes ----
+
+function drawSteps() {
+  for (const slider of document.querySelectorAll("[data-step]")) {
+    const { step } = slider.dataset;
+    slider.value = getStep(step);
+    setText($(`${step}-value`), `${slider.value}% of the ${step === "scroll" ? "answer box" : "screen"}`);
+  }
+}
+for (const slider of document.querySelectorAll("[data-step]")) {
+  slider.addEventListener("input", () => {
+    setStep(slider.dataset.step, Number(slider.value));
+    drawSteps();
+  });
+}
+drawSteps();
 
 // ---- More ----
 

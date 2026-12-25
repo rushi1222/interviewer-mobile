@@ -1,5 +1,5 @@
-// The address of the relay. Replace it with the real one after the first publish.
-export const RELAY = "wss://interviewer-relay.CHANGE-ME.workers.dev";
+// The address of the relay.
+export const RELAY = "wss://interviewer-relay.k-saraswathi1222.workers.dev";
 
 /** The relay to use, or null if this site hasn't been set up yet */
 export function relayAddress(place = location) {

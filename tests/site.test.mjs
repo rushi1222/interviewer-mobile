@@ -201,6 +201,31 @@ test("the steps can be changed, are remembered, and go when the phone is unlinke
   assert.equal(await page.evaluate(() => localStorage.length), 0);
 }));
 
+test("the model can be switched from a popup, which shows the one in use", (t) => phoneTest(t, async ({ page, laptop, tap, feedback }) => {
+  const models = [{ id: "gpt-6.2-sol", label: "GPT-6.2 Sol (balanced)" }, { id: "claude-sonnet-5-6", label: "Claude Sonnet 5.6 (balanced)" }, { id: "x", label: "<img src=x onerror=alert(1)>" }];
+  const note = page.locator("#model-key .note");
+  await page.locator("#model-key").tap(); // an older laptop app sends no models
+  await page.locator("#models-text", { hasText: "No models to choose from" }).waitFor();
+  await page.locator("#models-close").tap();
+  await laptop.change({ models, model: "gpt-6.2-sol" });
+  await page.locator("#model-key .note", { hasText: /^GPT-6.2 Sol$/ }).waitFor();
+  await page.locator("#model-key").tap();
+  assert.equal(await page.locator("#models-list button").count(), 3);
+  assert.equal(await page.locator("#models-list img").count(), 0);
+  assert.equal(await page.locator('#models-list [aria-pressed="true"]').innerText(), "GPT-6.2 Sol (balanced)");
+  await page.getByRole("button", { name: "Claude Sonnet 5.6" }).tap();
+  await until(() => laptop.commands.length === 1, "the command");
+  assert.deepEqual([laptop.commands[0].name, laptop.commands[0].args], ["model", { id: "claude-sonnet-5-6" }]);
+  assert.equal(await page.locator("#models").evaluate((dialog) => dialog.open), false);
+  await feedback("Model: done");
+  await laptop.change({ model: "claude-sonnet-5-6" });
+  await until(async () => (await note.innerText()) === "Sonnet 5.6", "the new model");
+  laptop.reply = () => ({ ok: false, error: "That model has no key on the laptop" });
+  await page.locator("#model-key").tap();
+  await page.getByRole("button", { name: "GPT-6.2 Sol" }).tap();
+  await feedback("Model: That model has no key on the laptop");
+}));
+
 test("a tap shows sending, then a tick only after the laptop says so", (t) => phoneTest(t, async ({ page, laptop, key, tap, feedback }) => {
   let finish;
   laptop.reply = () => new Promise((resolve) => { finish = resolve; });

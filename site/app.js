@@ -11,6 +11,7 @@ const SHOW_ERROR = 6000;
 const $ = (id) => document.getElementById(id);
 const button = (command) => document.querySelector(`[data-command="${command}"]`);
 const more = $("more");
+const modelsPanel = $("models");
 
 const STATUS = {
   connecting: "Connecting",
@@ -21,7 +22,7 @@ const STATUS = {
 };
 const NAMES = {
   answer: "Answer", screenshot: "Screenshot", live: "Live", voice: "Voice", toggle: "Window",
-  move: "Move", place: "Jump", scroll: "Scroll", stop: "Stop", restart: "Restart", quit: "Quit",
+  move: "Move", place: "Jump", scroll: "Scroll", stop: "Stop", restart: "Restart", quit: "Quit", model: "Model",
 };
 const LIVE = { off: "Off", starting: "Starting", on: "On", paused: "Paused" };
 const CONFIRM = {
@@ -77,6 +78,7 @@ function showNotice(relay, secret) {
 
 function resetScreen() {
   if (more.open) more.close();
+  if (modelsPanel.open) modelsPanel.close();
   clearTimeout(drawTimer);
   drawTimer = null;
   for (const [element, clear] of clearers) {
@@ -116,6 +118,7 @@ function drawStatus() {
   for (const element of document.querySelectorAll("[data-command]")) {
     element.setAttribute("aria-disabled", String(status !== "connected"));
   }
+  $("model-key").setAttribute("aria-disabled", String(status !== "connected"));
   redrawSoon();
 }
 
@@ -129,6 +132,7 @@ function draw() {
   setText($("status"), connected ? phoneWording(status) : "");
   button("stop").hidden = !(busy && connected);
   for (const command of ["screenshot", "live", "voice", "toggle"]) drawKey(command);
+  drawModels();
 }
 
 /** The second line of a button and its lamp: always what the laptop last said, never a guess */
@@ -157,6 +161,46 @@ function drawKey(command) {
   const result = { sending: "Sending", ok: "Done", error: "Failed" }[key.dataset.result];
   setText(key.querySelector(".note"), result ?? (state || command === "toggle" ? note : ""));
 }
+
+// ---- Models ----
+
+// "Claude Sonnet 5.6 (balanced)" is too long for the button
+const shortName = (label) => label.replace(/\s*\(.*\)$/, "").replace(/^Claude\s+/, "");
+let listed = "";
+
+function drawModels() {
+  const { model = "", models = [] } = connection?.state ?? {};
+  const result = { sending: "Sending", ok: "Done", error: "Failed" }[$("model-key").dataset.result];
+  setText($("model-key").querySelector(".note"), result ?? shortName(models.find(({ id }) => id === model)?.label ?? ""));
+  setText($("models-text"), models.length ? "Used from the next answer on." : "No models to choose from. Update the laptop app, or add a key there.");
+  // Only rebuilt when the list changes, so a button never moves away under a finger
+  const now = JSON.stringify(models);
+  if (now !== listed) {
+    listed = now;
+    $("models-list").replaceChildren(...models.map(({ id, label }) => {
+      const choice = document.createElement("button");
+      choice.type = "button";
+      choice.textContent = label;
+      choice.dataset.model = id;
+      choice.addEventListener("click", () => {
+        modelsPanel.close();
+        press($("model-key"), "model", { id });
+      });
+      return choice;
+    }));
+  }
+  for (const choice of $("models-list").children) choice.setAttribute("aria-pressed", String(choice.dataset.model === model));
+}
+
+$("model-key").addEventListener("click", () => {
+  if (connection?.status !== "connected") return say("", `Not sent. ${STATUS[connection?.status] ?? "Not connected"}.`, "error");
+  drawModels();
+  modelsPanel.showModal();
+});
+$("models-close").addEventListener("click", () => modelsPanel.close());
+modelsPanel.addEventListener("click", (event) => {
+  if (event.target === modelsPanel) modelsPanel.close();
+});
 
 // ---- Buttons ----
 
@@ -194,6 +238,7 @@ function drawNotes() {
   const answer = button("answer");
   setText(answer.querySelector(".note"), { sending: "Sending", ok: "Done", error: "Failed" }[answer.dataset.result] ?? "");
   for (const command of ["screenshot", "live", "voice", "toggle"]) drawKey(command);
+  drawModels();
 }
 
 let lastTap = 0;

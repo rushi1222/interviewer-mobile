@@ -31,7 +31,7 @@ const string = (value) => (typeof value === "string" ? value : "");
 const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
 
 export const emptyState = () => ({
-  visible: true, live: "off", recording: false, screenshots: 0, status: "", busy: false,
+  visible: true, live: "off", recording: false, screenshots: 0, status: "", busy: false, model: "", models: [],
 });
 
 const readers = {
@@ -41,6 +41,8 @@ const readers = {
   screenshots: (value) => (isCount(value) ? value : 0),
   status: string,
   busy: (value) => value === true,
+  model: string,
+  models: (value) => (Array.isArray(value) ? value.slice(0, 20).filter((m) => m && string(m.id) && string(m.label)).map(({ id, label }) => ({ id, label })) : []),
 };
 
 function withChanges(state, changes) {

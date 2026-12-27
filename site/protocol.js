@@ -1,9 +1,9 @@
 // The messages between phone and laptop. The same file is used on both sides,
 // so change both copies together. Described in web-agent-plan.md in the app's repo.
 export const VERSION = 1;
-export const COMMANDS = ["answer", "screenshot", "live", "voice", "toggle", "move", "place", "scroll", "stop", "restart", "quit"];
+export const COMMANDS = ["answer", "screenshot", "live", "voice", "toggle", "move", "place", "scroll", "stop", "restart", "quit", "model"];
 export const DIRECTIONS = ["left", "right", "up", "down"];
-export const STATE_FIELDS = ["visible", "live", "recording", "screenshots", "status", "busy"];
+export const STATE_FIELDS = ["visible", "live", "recording", "screenshots", "status", "busy", "model", "models"];
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder("utf-8", { fatal: true });

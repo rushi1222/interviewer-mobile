@@ -48,7 +48,8 @@
       <div class="keys">
         <button class="key" type="button" data-command="screenshot"><span class="lamp"></span><span class="name">Screenshot</span><span class="note"></span></button>
         <button class="key" type="button" data-command="toggle"><span class="lamp"></span><span class="name">Hide</span><span class="note"></span></button>
-        <button class="key voice-key" type="button" data-command="voice"><span class="lamp"></span><span class="name">Voice</span><span class="note"></span></button>
+        <button class="key" type="button" data-command="voice"><span class="lamp"></span><span class="name">Voice</span><span class="note"></span></button>
+        <button id="model-key" class="key model-key" type="button" aria-haspopup="dialog" aria-disabled="true"><span class="lamp"></span><span class="name">Model</span><span class="note"></span></button>
         <button class="key small-key" type="button" data-command="move" data-direction="left" aria-label="Move left"><span class="lamp"></span><span class="name">Left</span><span class="note">Window</span></button>
         <button class="key small-key" type="button" data-command="move" data-direction="up" aria-label="Move up"><span class="lamp"></span><span class="name">Up</span><span class="note">Window</span></button>
         <button class="key small-key" type="button" data-command="move" data-direction="down" aria-label="Move down"><span class="lamp"></span><span class="name">Down</span><span class="note">Window</span></button>
@@ -59,6 +60,15 @@
         <button class="key live-key" type="button" data-command="live"><span class="lamp"></span><span class="name">Live</span><span class="note"></span></button>
       </div>
     </div>
+
+    <dialog id="models" class="more" aria-labelledby="models-title">
+      <div class="more-top">
+        <h2 id="models-title">Model</h2>
+        <button id="models-close" class="plain" type="button">Close</button>
+      </div>
+      <p id="models-text" class="models-text"></p>
+      <div id="models-list" class="models-list"></div>
+    </dialog>
 
     <dialog id="more" class="more" aria-labelledby="more-title">
       <div id="more-main">

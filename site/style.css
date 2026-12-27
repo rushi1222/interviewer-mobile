@@ -5,6 +5,8 @@
   --key: #262439;
   --key-pressed: #373450;
   --line: #3b3854;
+  --grey: #55555c;
+  --grey-pressed: #6a6a72;
   --ink: #ece9f5;
   --quiet: #aca7c6;
   --main: #f2c572;
@@ -25,6 +27,8 @@
     --key: #e6e3f0;
     --key-pressed: #d3cfe2;
     --line: #c6c1d8;
+    --grey: #c9c9ce;
+    --grey-pressed: #b4b4bb;
     --ink: #211e36;
     --quiet: #5c5777;
     --main: #f0b84f;
@@ -167,7 +171,12 @@ button {
 .small-key .note { font-size: 14px; }
 .small-key .lamp { visibility: hidden; top: 4px; }
 .small-key[data-result="ok"] .lamp { top: 1px; right: 10px; width: 7px; height: 11px; }
-.answer-key { grid-column: 1 / -1; background: var(--main); color: var(--on-main); font-size: 34px; }
+.voice-key { grid-column: 1 / -1; }
+.live-key { grid-column: span 1; background: var(--grey); }
+.live-key:active { background: var(--grey-pressed); }
+.live-key .note { color: inherit; }
+.live-key .lamp { background: var(--quiet); }
+.answer-key { grid-column: span 3; background: var(--main); color: var(--on-main); font-size: 34px; }
 .answer-key:active { background: var(--main-pressed); }
 .answer-key .note { color: inherit; font-size: 16px; }
 .answer-key:focus-visible { outline-color: var(--on-main); }
@@ -175,12 +184,12 @@ button {
 /* The lamp: dark when off, lit when on. After a tap it shows what happened. */
 .lamp { position: absolute; top: 12px; width: 34px; height: 4px; border-radius: 2px; background: var(--line); }
 .answer-key .lamp { visibility: hidden; }
-.on .lamp { background: var(--lit); }
-.half .lamp { background: linear-gradient(90deg, var(--lit) 50%, var(--line) 50%); }
+.key.on .lamp { background: var(--lit); }
+.key.half .lamp { background: linear-gradient(90deg, var(--lit) 50%, var(--line) 50%); }
 .key[data-result] .lamp { visibility: visible; }
-[data-result="sending"] .lamp { background: var(--ink); animation: sending 0.7s ease-in-out infinite alternate; }
-.answer-key[data-result] .lamp { background: var(--on-main); }
-[data-result="error"] .lamp { background: var(--bad); }
+.key[data-result="sending"] .lamp { background: var(--ink); animation: sending 0.7s ease-in-out infinite alternate; }
+.key.answer-key[data-result] .lamp { background: var(--on-main); }
+.key[data-result="error"] .lamp { background: var(--bad); }
 .key[data-result="error"]:not(.answer-key) .note { color: var(--bad); font-weight: 700; }
 [data-result="ok"] .lamp {
   width: 9px;
@@ -256,7 +265,9 @@ button {
   .keys { grid-template: minmax(56px, 1fr) minmax(48px, 0.8fr) minmax(56px, 1fr) / repeat(12, minmax(0, 1fr)); }
   .key { grid-column: span 3; padding-top: 14px; }
   .small-key { grid-column: span 2; padding-top: 4px; }
-  .answer-key { grid-column: 1 / -1; }
+  .key:not(.small-key) { grid-column: span 4; }
+  .key.answer-key { grid-column: span 9; }
+  .key.live-key { grid-column: span 3; }
   .more { margin-right: auto; max-height: 100dvh; padding-top: 8px; }
   .more .feedback { margin: 4px 0; }
   .arrows { grid-template-rows: repeat(3, 48px); }

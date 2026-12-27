@@ -323,8 +323,10 @@ test("fits every size, with large buttons that don't move", async (t) => {
       const before = await boxes();
       const size = `${viewport.width}x${viewport.height}`;
       for (const box of before) assert.ok(box.fits && box.text && box.width >= 48 && box.height >= 48, `${size} ${JSON.stringify(box)}`);
+      const [answer, live] = before.slice(-2);
+      assert.ok(live.y === answer.y && live.x > answer.x, "Live is at the bottom right");
       const areas = before.map((box) => box.width * box.height);
-      assert.equal(Math.max(...areas), areas.at(-1), "Answer is the largest");
+      assert.equal(Math.max(...areas), areas.at(-2), "Answer is the largest");
       await laptop.change({ status: "🧪 Testing the code with a long status line that needs more than one row", busy: true });
       await key("stop").waitFor();
       assert.deepEqual(await boxes(), before);
